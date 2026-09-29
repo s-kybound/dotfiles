@@ -24,7 +24,8 @@
   #:use-module (custompkgs flatpak)
   #:use-module (custompkgs emacs)
   #:use-module (custompkgs claude-code)
-  #:use-module (custompkgs pi))
+  #:use-module (custompkgs pi)
+  #:use-module (custompkgs ioskeley-mono))
 
 (define (llama-server-home-shepherd-service name port model-path extra-args)
   (shepherd-service
@@ -140,6 +141,7 @@
 		"lean4"))
         (list prusa-slicer-flatpak)
         (list emacs-evil-tutor)
+        (list font-ioskeley-mono font-ioskeley-mono-term)
         flatpak-packages
         (map (compose replace-mesa specification->package)
           (list "pavucontrol"
@@ -180,7 +182,7 @@
                       (list
                         '(alias
                            (family "monospace")
-                           (prefer (family "Iosevka")
+                           (prefer (family "Ioskeley Mono")
                                    (family "Noto Color Emoji")))))
 
 	  (simple-service 'foot-config
