@@ -2,6 +2,7 @@
 	     (guix gexp)
 	     (gnu packages admin)
 	     (gnu packages glib)
+	     (gnu packages shells)
 	     (gnu packages window-management)
 	     (nongnu packages nvidia)
 	     (nongnu services nvidia)
@@ -17,6 +18,7 @@
           (comment "Kyriel Abad")
           (group "users")
           (home-directory "/home/skybound")
+          (shell (file-append zsh "/bin/zsh"))
           (supplementary-groups '("wheel" "netdev" "audio" "video")))))
 
 ((nonguix-transformation-nvidia #:driver nvda)
@@ -67,7 +69,10 @@
                         "openssh"
 			"git"
 			;; dev stuffs
-                        "vim"))
+                        "vim"
+			;; secrets
+			"password-store"
+			"age"))
      %base-packages))
 
    ;; Below is the list of system services.  To search for available

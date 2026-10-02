@@ -127,10 +127,11 @@
                 "glib-networking"
                 "unzip"))
         (specifications->packages
-          (list ;; zoom zoom
+          (list ;; beauty and the beast
+                #;"guile" ;; already here
+	        "sbcl"
+	        ;; zoom zoom
 	        "rust" "rust:cargo" "rust:tools" "rust:rust-src" "rust-analyzer"
-		;; languages may be exciting but this is home
-                "ocaml" "dune" "ocaml-lsp-server" "ocamlformat" "ocaml-utop" "opam"
 		;; for the big wide web
                 "node"
 		;; the ol reliable
@@ -152,6 +153,7 @@
 	        "emacs-evil"
 	        "emacs-evil-collection"
 	        "emacs-magit"
+	        "emacs-slime"
 	        "emacs-paredit"
 	        "emacs-treemacs"
 	        "firefox"
@@ -161,7 +163,11 @@
     (services
       (append
         (list
-          (service home-zsh-service-type)
+          (service home-zsh-service-type
+                   (home-zsh-configuration
+                     (zshrc
+                       (list (local-file "shell/completion.zsh")
+                             (local-file "shell/prompt.zsh")))))
 	  (service home-ssh-agent-service-type)
 	  (service home-openssh-service-type
 		   (home-openssh-configuration
