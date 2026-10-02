@@ -21,7 +21,7 @@
   #:use-module (gnu packages compression)
   #:use-module (gnu packages bash))
 
-(define %pi-version "0.85.1")
+(define %pi-version "1.0.0")
 
 ;; Node/npm used *inside* the node_modules fixed-output derivation.  It is the
 ;; npm version here that decides the on-disk layout `npm ci' produces, hence
@@ -38,7 +38,7 @@
           "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/"
           "pi-coding-agent-" %pi-version ".tgz"))
     (sha256
-     (base32 "1x3s597x67grwaz174l1rhacdwrbv6s9628ns53ydp4vchlqfj8z"))))
+     (base32 "1bxg1ypw9p7w9ij09b3afl9icy8yafyf8fk7z35p1vslpsmx73k3"))))
 
 ;;;
 ;;; Fixed-output fetch of node_modules from an npm-shrinkwrap.json.
@@ -104,7 +104,7 @@ resulting node_modules directory."
     (uri pi-source)
     (file-name (string-append "pi-coding-agent-" %pi-version "-node-modules"))
     (sha256
-     (base32 "1xyp2q0z1yc6zalwv3z7d4l0a32ywrdskbhsk4ngw266dn67ywjk"))))
+     (base32 "0awibj733q18mhyxrm6b0hls5wg1k3hlvlva0fg2kji98avgi3n7"))))
 
 ;;;
 ;;; The package.
