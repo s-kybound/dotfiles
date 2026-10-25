@@ -131,7 +131,11 @@ drawn differently in the J and SC/TC regional cuts of the same font."
   (home-environment
     (packages 
       (append
-        (list claude-code pi-coding-agent steam)
+        ;; steam-nvidia, not steam: the plain variant's FHS container ships
+        ;; only mesa, whose Vulkan ICDs are intel/radeon/nouveau/lavapipe.
+        ;; nouveau is blacklisted in system-config.scm, so games fell back
+        ;; to lavapipe and rendered on the CPU.  This variant swaps nvda in.
+        (list claude-code pi-coding-agent steam-nvidia)
         (specifications->packages
           (list "zoom"
           	"calibre"
@@ -139,6 +143,8 @@ drawn differently in the J and SC/TC regional cuts of the same font."
 		"cowsay"
 		"neofetch"
                 "glib-networking"
+		;; i am a designer
+		"openscad"
                 "unzip"
                 ;; japanese input: fcitx5 plus the anthy conversion engine and
                 ;; the toolkit modules Qt/XWayland clients need (GTK talks
@@ -283,7 +289,11 @@ drawn differently in the J and SC/TC regional cuts of the same font."
                             ;; is this "sandbox home" dir; pointing it at the
                             ;; fastdisk-backed symlink puts Steam + all installed
                             ;; games on /fastdisk instead of the root disk
-                            ("GUIX_SANDBOX_HOME" . "$HOME/guix-sandbox-home")))
+                            ("GUIX_SANDBOX_HOME" . "$HOME/guix-sandbox-home")
+                            ;; /fastdisk isn't mounted in the container, so
+                            ;; ~/games dangles there; bind the real dir in
+                            ("GUIX_SANDBOX_EXTRA_SHARES" .
+                             "/fastdisk/skybound/games=$HOME/games")))
 
           (service home-xdg-mime-applications-service-type
                    (home-xdg-mime-applications-configuration
@@ -349,7 +359,15 @@ drawn differently in the J and SC/TC regional cuts of the same font."
                             "/fastdisk/models/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
                             '("-ncmoe" "40" "-ngl" "999" "-c" "262144"
                               "-fa" "on" "-b" "2048" "-ub" "2048"
-                              "-t" "8" "-tb" "16" "-np" "1"))))
+                              "-t" "8" "-tb" "16" "-np" "1"
+                              ;; After this many idle seconds llama-server frees
+                              ;; the model and KV cache (VRAM drops to just the
+                              ;; CUDA context, a few MiB) and reloads it on the
+                              ;; next HTTP request, so the server can stay
+                              ;; always-on without starving games of VRAM.  The
+                              ;; cost is latency on the first request after a
+                              ;; nap: the 22G gguf has to be read back in.
+                              "--sleep-idle-seconds" "300"))))
 
           #;(simple-service 'emacs-daemon
             home-shepherd-service-type

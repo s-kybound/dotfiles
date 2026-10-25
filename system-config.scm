@@ -113,6 +113,8 @@ fi
 			"git"
 			;; dev stuffs
                         "vim"
+                        ;; file stuffs
+                        "dolphin"
 			;; boot stuffs (grub-editenv, for `reboot-into')
 			"grub-efi"
 			;; secrets
@@ -159,7 +161,9 @@ fi
                                          (symlink "/fastdisk/models" link))))
                                    '#$(map user-account-name user-accounts))))
 	    (service nvidia-service-type)
-	    (service bluetooth-service-type)
+	    (service bluetooth-service-type
+		     (bluetooth-configuration
+		       (auto-enable? #t)))
 	    ;; makes libnvidia-ml.so findable system-wide
 	    (simple-service 'nvidia-ld-library-path
 			    session-environment-service-type
@@ -180,9 +184,7 @@ fi
 				   #$(file-append tuigreet "/bin/tuigreet")
 				   " --time --remember --remember-session --asterisks"
 				   " --sessions "
-				   #$(file-append niri "/share/wayland-sessions")
-				   " --session-wrapper "
-				   #$(file-append dbus "/bin/dbus-run-session"))))
+				   #$(file-append niri "/share/wayland-sessions"))))
 			   (map (lambda (vt)
 				  (greetd-terminal-configuration (terminal-vt vt)))
 				'("2" "3" "4" "5" "6"))))))
