@@ -307,6 +307,10 @@ drawn differently in the J and SC/TC regional cuts of the same font."
 		   `((".guile" ,%default-dotguile)
 		     (".Xdefaults" ,%default-xdefaults)
 		     (".pi/agent/models.json" ,(local-file "pi/agent/models.json"))
+		     ;; one-shot boot target picker; needs the grub.cfg snippet
+		     ;; from system-config.scm to have any effect
+		     (".local/bin/reboot-into"
+		      ,(local-file "tools/reboot-into" #:recursive? #t))
 		     ;; gcc-toolchain only provides `gcc'; some build tools (e.g.
 		     ;; opam/autotools) invoke `cc' by name.
 		     (".local/bin/cc"

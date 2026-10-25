@@ -1,0 +1,79 @@
+#!/bin/sh
+# reboot-into -- boot a chosen GRUB entry exactly once, then reboot.
+#
+# Guix's GRUB is the primary bootloader here and always defaults to Guix.
+# This writes GRUB's `next_entry' variable into /boot/grub/grubenv; the snippet
+# appended to grub.cfg (see system-config.scm) picks it up, boots that entry and
+# clears the variable, so the boot after this one is Guix again.  No keyboard
+# needed at the menu.
+
+set -eu
+
+grubenv=/boot/grub/grubenv
+grubcfg=/boot/grub/grub.cfg
+reboot=yes
+
+die() { printf 'reboot-into: %s\n' "$*" >&2; exit 1; }
+
+usage() {
+	cat <<'USAGE'
+Usage: reboot-into [-n|--no-reboot] <target>
+       reboot-into list
+
+Targets:
+  nix, nixos      the "NixOS" entry (chainloads NixOS's own GRUB)
+  guix            clear the override; next boot uses GRUB's default
+  <title>         any top-level grub.cfg menu entry title, or its index
+
+Options:
+  -n, --no-reboot  only set the next boot entry, don't reboot now
+USAGE
+}
+
+while [ $# -gt 0 ]; do
+	case $1 in
+		-n|--no-reboot) reboot=no; shift ;;
+		-h|--help) usage; exit 0 ;;
+		--) shift; break ;;
+		*) break ;;
+	esac
+done
+
+[ $# -eq 1 ] || { usage >&2; exit 1; }
+
+titles() { sed -n 's/^menuentry "\([^"]*\)".*/\1/p' "$grubcfg"; }
+
+case $1 in
+	list) titles; exit 0 ;;
+	nix|nixos|NixOS) target=NixOS ;;
+	guix|Guix|GNU|default) target= ;;
+	*) target=$1 ;;
+esac
+
+[ -f "$grubenv" ] || die "$grubenv not found (is this the Guix system?)"
+
+editenv=$(command -v grub-editenv || true)
+[ -n "$editenv" ] || die "grub-editenv not on PATH; add grub-efi to the system packages"
+
+# Catch typos: a title GRUB doesn't know would silently fall back to entry 0.
+if [ -n "$target" ] && ! printf '%s' "$target" | grep -qE '^[0-9]+$'; then
+	titles | grep -qxF "$target" ||
+		die "no GRUB entry titled \"$target\" (try: reboot-into list)"
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+	sudo=""
+else
+	sudo=sudo
+fi
+
+if [ -n "$target" ]; then
+	${sudo:+$sudo} "$editenv" "$grubenv" set "next_entry=$target"
+	printf 'reboot-into: next boot -> %s\n' "$target"
+else
+	${sudo:+$sudo} "$editenv" "$grubenv" unset next_entry
+	printf 'reboot-into: next boot -> GRUB default\n'
+fi
+
+[ "$reboot" = yes ] || exit 0
+exec ${sudo:+$sudo} reboot

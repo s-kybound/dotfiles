@@ -1,5 +1,7 @@
 (use-modules (gnu)
 	     (guix gexp)
+	     (gnu bootloader)
+	     (gnu bootloader grub)
 	     (gnu packages admin)
 	     (gnu packages glib)
 	     (gnu packages shells)
@@ -11,6 +13,47 @@
 	     (nongnu system linux-initrd))
 
 (use-service-modules desktop sound xorg base)
+
+;;; One-shot boot target support.
+;;;
+;;; Guix's generated grub.cfg hard-codes "set default=0", so the only way to
+;;; reach the chainloaded NixOS entry is to press a key at the menu.  Appending
+;;; the snippet below teaches it GRUB's standard `next_entry' protocol: the
+;;; `reboot-into' script (see home-config.scm) stores an entry title in
+;;; /boot/grub/grubenv, GRUB boots it once and immediately clears it, so the
+;;; default (Guix) is back on the next boot.  The snippet goes *after* the
+;;; generated config because `default' and `timeout' are only read once the
+;;; whole file has been sourced, so this overrides "set default=0".
+(define %grub-next-entry-snippet "
+# Appended from system-config.scm: one-shot boot target ('reboot-into').
+if [ -s ${prefix}/grubenv ]; then
+  load_env
+fi
+if [ \"${next_entry}\" ]; then
+  set default=\"${next_entry}\"
+  set next_entry=
+  save_env next_entry
+  set timeout=1
+fi
+")
+
+(define (grub-configuration-file/next-entry config . args)
+  (let ((base (apply (bootloader-configuration-file-generator
+                       grub-efi-bootloader)
+                     config args)))
+    (computed-file "grub.cfg"
+                   #~(begin
+                       (copy-file #$base #$output)
+                       (chmod #$output #o644)
+                       (let ((port (open-file #$output "a")))
+                         (display #$%grub-next-entry-snippet port)
+                         (close-port port)))
+                   #:options '(#:local-build? #t #:substitutable? #f))))
+
+(define grub-efi-bootloader/next-entry
+  (bootloader
+    (inherit grub-efi-bootloader)
+    (configuration-file-generator grub-configuration-file/next-entry)))
 
 (define user-accounts
   (list (user-account
@@ -70,6 +113,8 @@
 			"git"
 			;; dev stuffs
                         "vim"
+			;; boot stuffs (grub-editenv, for `reboot-into')
+			"grub-efi"
 			;; secrets
 			"password-store"
 			"age"))
@@ -147,7 +192,7 @@
 			     (delete pulseaudio-service-type))))
 
    (bootloader (bootloader-configuration
-                 (bootloader grub-efi-bootloader)
+                 (bootloader grub-efi-bootloader/next-entry)
                  (targets '("/boot/efi"))
 		 (menu-entries 
 		   (list (menu-entry
