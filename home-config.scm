@@ -148,14 +148,8 @@
           (list "pavucontrol"
 	        "xdg-utils"
 	        "alsa-utils"
-	        "foot"
-	        "emacs"
-	        "emacs-evil"
-	        "emacs-evil-collection"
-	        "emacs-magit"
-	        "emacs-slime"
-	        "emacs-paredit"
-	        "emacs-treemacs"
+                "foot"
+                "zed"
 	        "firefox"
 	        "telegram-desktop"
 	        "font-iosevka"
@@ -207,11 +201,6 @@
 			  (list (list "niri/config.kdl"
 				      (local-file "niri/config.kdl"))))
 
-          (simple-service 'emacs-editor-env
-                          home-environment-variables-service-type
-                          '(("EDITOR" . "emacsclient -nw")
-                            ("VISUAL" . "emacsclient -c")))
-
           ;; dummy proxy resolver stops libproxy crashing PrusaSlicer's WebKit network process
           (simple-service 'webkit-login-env
                           home-environment-variables-service-type
@@ -248,20 +237,19 @@
                                (terminal . #f))))))))
 
           (service home-files-service-type
-           `((".guile" ,%default-dotguile)
-             (".Xdefaults" ,%default-xdefaults)
-             (".pi/agent/models.json" ,(local-file "pi/agent/models.json"))
-             (".emacs.d/init.el" ,(local-file "emacs/init.el"))
-             ;; gcc-toolchain only provides `gcc'; some build tools (e.g.
-             ;; opam/autotools) invoke `cc' by name.
-             (".local/bin/cc"
-              ,(computed-file
-                "cc"
-                #~(begin
-                    (call-with-output-file #$output
-                      (lambda (port)
-                        (display "#!/bin/sh\nexec gcc \"$@\"\n" port)))
-                    (chmod #$output #o755))))))
+		   `((".guile" ,%default-dotguile)
+		     (".Xdefaults" ,%default-xdefaults)
+		     (".pi/agent/models.json" ,(local-file "pi/agent/models.json"))
+		     ;; gcc-toolchain only provides `gcc'; some build tools (e.g.
+		     ;; opam/autotools) invoke `cc' by name.
+		     (".local/bin/cc"
+		      ,(computed-file
+			"cc"
+			#~(begin
+			    (call-with-output-file #$output
+			      (lambda (port)
+				(display "#!/bin/sh\nexec gcc \"$@\"\n" port)))
+			    (chmod #$output #o755))))))
 
           (simple-service 'local-bin-path
                           home-environment-variables-service-type
@@ -291,10 +279,6 @@
                               '("-ncmoe" "40" "-ngl" "999" "-c" "262144"
                                 "-fa" "on" "-b" "2048" "-ub" "2048"
                                 "-t" "8" "-tb" "16" "-np" "1"))))
-
-          (simple-service 'emacs-daemon
-                          home-shepherd-service-type
-                          (list %emacs-daemon-shepherd-service))
 
           (simple-service 'flatpak-portals
                           home-shepherd-service-type
