@@ -1,0 +1,27 @@
+# fcitx5 input method groups. Managed by Guix Home from dotfiles/fcitx5/profile.
+#
+# One group holding every engine, so Super+space (see ../config, where
+# EnumerateWithTriggerKeys turns the trigger into a cycle) walks straight
+# through them:
+#
+#   English -> Anthy (japanese) -> Pinyin (chinese) -> English
+
+[Groups/0]
+Name=Default
+Default Layout=us
+DefaultIM=keyboard-us
+
+[Groups/0/Items/0]
+Name=keyboard-us
+Layout=
+
+[Groups/0/Items/1]
+Name=anthy
+Layout=
+
+[Groups/0/Items/2]
+Name=pinyin
+Layout=
+
+[GroupOrder]
+0=Default

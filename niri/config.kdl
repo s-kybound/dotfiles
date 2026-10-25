@@ -244,6 +244,19 @@ layout {
 // See the binds section below for more spawn examples.
 
 spawn-at-startup "noctalia"
+// Japanese input. fcitx5 only searches its own store output for addon
+// libraries, so without FCITX_ADDON_DIRS pointing at the Guix Home profile
+// it starts up unable to find libanthy.so. spawn-sh goes through a shell,
+// which is what expands $HOME here.
+spawn-sh-at-startup "FCITX_ADDON_DIRS=$HOME/.guix-home/profile/lib/fcitx5 exec fcitx5"
+
+// foot, Firefox and GTK3/4 apps reach fcitx5 over the Wayland
+// text-input-v3 protocol, so GTK_IM_MODULE is deliberately left unset;
+// Qt clients and XWayland clients have to be pointed at it by hand.
+environment {
+    QT_IM_MODULE "fcitx"
+    XMODIFIERS "@im=fcitx"
+}
 
 xwayland-satellite {
     path "xwayland-satellite"

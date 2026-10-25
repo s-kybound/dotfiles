@@ -1,0 +1,30 @@
+# fcitx5 global configuration.
+#
+# Managed by Guix Home from dotfiles/fcitx5/config, so the live file is a
+# read-only symlink into the store: edit this copy and run
+# `guix home reconfigure`, not fcitx5-configtool (its save will fail).
+
+[Hotkey]
+# Tapping the trigger key again cycles onward through the group rather than
+# only flipping between the last two input methods: with every engine in one
+# group, Super+space walks English -> Anthy -> Pinyin -> English.
+EnumerateWithTriggerKeys=True
+# Cleared: fcitx5 ships Shift_L here, which toggles on a bare shift tap and
+# fires by accident while typing capitals.
+AltTriggerKeys=
+
+[Hotkey/TriggerKeys]
+# Super is free in both directions: niri's mod-key is Alt, and Control+space
+# (the fcitx5 default) is set-mark-command in Emacs.
+0=Super+space
+
+[Behavior]
+# Every new window starts in English; Super+space opts into Japanese.
+ActiveByDefault=False
+# Each window remembers its own English/Japanese state instead of all of
+# them sharing one global mode.
+ShareInputState=No
+# Brief on-screen note naming the input method you just switched to.
+ShowInputMethodInformation=True
+CompactInputMethodInformation=True
+DefaultPageSize=9

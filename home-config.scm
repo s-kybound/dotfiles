@@ -126,7 +126,18 @@
 		"cowsay"
 		"neofetch"
                 "glib-networking"
-                "unzip"))
+                "unzip"
+                ;; japanese input: fcitx5 plus the anthy conversion engine and
+                ;; the toolkit modules Qt/XWayland clients need (GTK talks
+                ;; text-input-v3 to niri directly)
+                "fcitx5" "fcitx5-anthy" "fcitx5-gtk" "fcitx5-gtk4"
+                "fcitx5-qt" "fcitx5-configtool"
+                ;; chinese: pinyin/shuangpin/wubi engines.  libime is a
+                ;; separate entry on purpose: it is only a build input of
+                ;; fcitx5-chinese-addons, so without it in the profile the
+                ;; pinyin engine starts but finds no sc.dict/zh_CN.lm and
+                ;; offers no candidates at all.
+                "fcitx5-chinese-addons" "libime"))
         (specifications->packages
           (list ;; beauty and the beast
                 #;"guile" ;; already here
@@ -201,6 +212,13 @@
 			  home-xdg-configuration-files-service-type
 			  (list (list "niri/config.kdl"
 				      (local-file "niri/config.kdl"))))
+
+	  (simple-service 'fcitx5-config
+			  home-xdg-configuration-files-service-type
+			  (list (list "fcitx5/config"
+				      (local-file "fcitx5/config"))
+				(list "fcitx5/profile"
+				      (local-file "fcitx5/profile"))))
 
 	  ;; dark mode.  two separate mechanisms, both needed:
 	  ;; settings.ini is what gtk itself reads (gtk3 apps follow nothing
