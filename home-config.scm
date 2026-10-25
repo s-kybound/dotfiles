@@ -20,6 +20,7 @@
   #:use-module (nongnu packages nvidia)
   #:use-module (nongnu packages game-client)
   #:use-module (dotfiles home services pi-extensions)
+  #:use-module (dotfiles home services daynight)
   #:use-module (custompkgs prusaslicer)
   #:use-module (custompkgs flatpak)
   #:use-module (custompkgs emacs)
@@ -201,6 +202,25 @@
 			  (list (list "niri/config.kdl"
 				      (local-file "niri/config.kdl"))))
 
+	  ;; dark mode.  two separate mechanisms, both needed:
+	  ;; settings.ini is what gtk itself reads (gtk3 apps follow nothing
+	  ;; else), and portals.conf is what makes the gtk portal backend
+	  ;; load at all under niri, so that libadwaita/firefox/electron can
+	  ;; read color-scheme over d-bus.  the portal answers from gsettings
+	  ;; org.gnome.desktop.interface color-scheme, which lives in dconf:
+	  ;;   dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
+	  ;; The gtk portal backend ships UseIn=gnome, so xdg-desktop-portal
+	  ;; skips it under XDG_CURRENT_DESKTOP=niri and leaves
+	  ;; org.freedesktop.portal.Settings unimplemented -- no app can then
+	  ;; read a color-scheme preference, and everything renders light.
+	  ;; Naming gtk as preferred overrides UseIn.  This file is static;
+	  ;; the light/dark files themselves are written by `daynight` below,
+	  ;; since a store symlink cannot be rewritten at sunset.
+	  (simple-service 'portal-backend
+			  home-xdg-configuration-files-service-type
+			  (list (list "xdg-desktop-portal/portals.conf"
+				      (local-file "xdg-desktop-portal/portals.conf"))))
+
           ;; dummy proxy resolver stops libproxy crashing PrusaSlicer's WebKit network process
           (simple-service 'webkit-login-env
                           home-environment-variables-service-type
@@ -256,8 +276,8 @@
                           '(("PATH" . "$HOME/.local/bin:$PATH")))
 
           (service home-xdg-configuration-files-service-type
-           `(("gdb/gdbinit" ,%default-gdbinit)
-             ("nano/nanorc" ,%default-nanorc)))
+		   `(("gdb/gdbinit" ,%default-gdbinit)
+		     ("nano/nanorc" ,%default-nanorc)))
 
           (service home-xdg-data-files-service-type
                    flatpak-dbus-service-files)
@@ -273,12 +293,16 @@
           (simple-service 'llama-servers
                           home-shepherd-service-type
                           (list
-                            (llama-server-home-shepherd-service
-                              "qwen3.6-35b-a3b" 48772
-                              "/fastdisk/models/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
-                              '("-ncmoe" "40" "-ngl" "999" "-c" "262144"
-                                "-fa" "on" "-b" "2048" "-ub" "2048"
-                                "-t" "8" "-tb" "16" "-np" "1"))))
+                           (llama-server-home-shepherd-service
+                            "qwen3.6-35b-a3b" 48772
+                            "/fastdisk/models/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+                            '("-ncmoe" "40" "-ngl" "999" "-c" "262144"
+                              "-fa" "on" "-b" "2048" "-ub" "2048"
+                              "-t" "8" "-tb" "16" "-np" "1"))))
+
+          #;(simple-service 'emacs-daemon
+            home-shepherd-service-type
+            (list %emacs-daemon-shepherd-service))
 
           (simple-service 'flatpak-portals
                           home-shepherd-service-type
@@ -286,15 +310,20 @@
 
           (pi-code-extension->home-service %pi-subagents-extension))
 
+        ;; Follows the sun: light by day, dark by night.  Owns the generated
+        ;; gtk settings.ini, foot/colors.ini and niri/colors.kdl, which
+        ;; foot.ini and config.kdl pull in with `include`.
+        (daynight-home-services)
+
         (pi-extensions->home-services
-          %pi-extensions
-          #:skills %pi-skills
-          #:default-provider "local-qwen"
-          #:default-model "qwen3.6-35b-a3b"
-          #:last-changelog-version "0.85.1"
-          #:npm-hash "08w6k2fbx2rkwh7i44sh32z00gnc50lfz2db4hfs8fxsaag3px8n"
-          #:subagents-json
-          "{
+         %pi-extensions
+         #:skills %pi-skills
+         #:default-provider "local-qwen"
+         #:default-model "qwen3.6-35b-a3b"
+         #:last-changelog-version "0.85.1"
+         #:npm-hash "08w6k2fbx2rkwh7i44sh32z00gnc50lfz2db4hfs8fxsaag3px8n"
+         #:subagents-json
+         "{
     \"defaultModel\": \"local-qwen/qwen3.6-35b-a3b\",
     \"defaultThinking\": \"off\"
   }")

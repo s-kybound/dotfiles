@@ -1,0 +1,11 @@
+// Written by the `daynight` script; see modules/dotfiles/home/services/daynight.scm.
+// This is the *whole* focus-ring node, not an overlay: config.kdl deliberately
+// declares no focus-ring of its own, so there is only ever one such node and
+// niri never has to merge two (whose precedence rules we would be guessing at).
+layout {
+    focus-ring {
+        width 2
+        active-color "#89b4fa"
+        inactive-color "#45475a"
+    }
+}
