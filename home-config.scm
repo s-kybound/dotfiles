@@ -5,6 +5,7 @@
   #:use-module (gnu packages)
   #:use-module (gnu packages base)
   #:use-module (gnu packages emacs)
+  #:use-module (gnu packages fonts)
   #:use-module (gnu packages machine-learning)
   #:use-module (gnu home)
   #:use-module (gnu home services)
@@ -26,7 +27,8 @@
   #:use-module (custompkgs emacs)
   #:use-module (custompkgs claude-code)
   #:use-module (custompkgs pi)
-  #:use-module (custompkgs ioskeley-mono))
+  #:use-module (custompkgs ioskeley-mono)
+  #:use-module (custompkgs sarasa-gothic))
 
 (define (llama-server-home-shepherd-service name port model-path extra-args)
   (shepherd-service
@@ -43,6 +45,17 @@
 		#$@extra-args)
 	  #:log-file #$(string-append (getenv "HOME") "/.local/state/llama-" name ".log")))
     (stop #~(make-kill-destructor))))
+
+(define (regional-cjk-font lang family preferred)
+  "Return a fontconfig rule prepending PREFERRED to FAMILY for text tagged
+LANG.  The generic-family aliases below list Sarasa Gothic J first, so without
+this, Chinese would render with Japanese glyph variants: 直, 骨 and 魚 are all
+drawn differently in the J and SC/TC regional cuts of the same font."
+  `(match (@ (target "pattern"))
+     (test (@ (name "lang") (compare "contains")) (string ,lang))
+     (test (@ (name "family")) (string ,family))
+     (edit (@ (name "family") (mode "prepend") (binding "strong"))
+           (string ,preferred))))
 
 (define %emacs-daemon-shepherd-service
   (shepherd-service
@@ -154,7 +167,8 @@
 		"lean4"))
         (list prusa-slicer-flatpak)
         (list emacs-evil-tutor)
-        (list font-ioskeley-mono font-ioskeley-mono-term)
+        (list font-ioskeley-mono font-ioskeley-mono-term font-sarasa-gothic
+              font-iosevka-aile)
         flatpak-packages
         (map (compose replace-mesa specification->package)
           (list "pavucontrol"
@@ -195,7 +209,22 @@
                         '(alias
                            (family "monospace")
                            (prefer (family "Ioskeley Mono")
-                                   (family "Noto Color Emoji")))))
+                                   (family "Sarasa Gothic J")
+                                   (family "Sarasa Gothic SC")
+                                   (family "Sarasa Gothic TC")
+                                   (family "Sarasa Gothic K")
+                                   (family "Noto Color Emoji")))
+                        '(alias
+                           (family "sans-serif")
+                           (prefer (family "Iosevka Aile")
+                                   (family "Sarasa Gothic J")
+                                   (family "Sarasa Gothic SC")
+                                   (family "Sarasa Gothic TC")
+                                   (family "Sarasa Gothic K")))
+                        (regional-cjk-font "zh-cn" "sans-serif" "Sarasa Gothic SC")
+                        (regional-cjk-font "zh-cn" "monospace" "Sarasa Gothic SC")
+                        (regional-cjk-font "zh-tw" "sans-serif" "Sarasa Gothic TC")
+                        (regional-cjk-font "zh-tw" "monospace" "Sarasa Gothic TC")))
 
 	  (simple-service 'foot-config
 			  home-xdg-configuration-files-service-type
