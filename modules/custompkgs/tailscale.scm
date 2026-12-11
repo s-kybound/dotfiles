@@ -12,14 +12,14 @@
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (srfi srfi-1))
 
-(define %tailscale-version "1.102.4")
+(define %tailscale-version "1.106.4")
 
 ;; (guix system . sha256) per upstream release architecture.
 (define %tailscale-platforms
   `(("x86_64-linux"  "amd64"
-     ,(base32 "1ffqy184ln5nass0yi4bjhcw0dnsn1b4r7zijnvbaq2y0kqqsx2h"))
+     ,(base32 "1wah20fsk6g95bfarbswbks29z502a8pxxgf1ilrsrh9c5xhrvdj"))
     ("aarch64-linux" "arm64"
-     ,(base32 "0gscdi7kd598kk77iq0lpajfvbcrwbznfc8hl2pbn550jajydlcx"))))
+     ,(base32 "0zcq9pxbhrzj3n2jbiqyyd2z4sm4mm1j7z4v3b5zdzmi0j0k7yb0"))))
 
 (define (tailscale-platform system)
   (or (assoc-ref %tailscale-platforms system)

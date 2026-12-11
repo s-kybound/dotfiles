@@ -202,7 +202,7 @@ drawn differently in the J and SC/TC regional cuts of the same font."
 		       (list
 			 (openssh-host
 			   (name "mocha")
-			   (host-name "10.6.2.114")
+			   (host-name "192.168.88.175")
 			   (user "skybound")
 			   (identity-file "~/.ssh/id_ed25519"))))))
 	  (service home-dbus-service-type)

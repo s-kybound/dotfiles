@@ -14,7 +14,7 @@
              (custompkgs tailscale)
              (custompkgs claude-code)
              (dotfiles system services tailscale))
-(use-service-modules cups desktop networking ssh xorg)
+(use-service-modules cups dbus desktop networking ssh xorg)
 
 ;; Makes elogind treat skybound as "lingering" (like `loginctl enable-linger`),
 ;; so their user shepherd stays up across boots without an interactive login.
@@ -47,6 +47,10 @@
     (keyboard-layout (keyboard-layout "us"))
     (host-name "mocha")
 
+    ;; The console is on a physically rotated panel; carried over from the
+    ;; installer-generated /etc/config.scm.
+    (kernel-arguments (cons* "fbcon=rotate:1" %default-kernel-arguments))
+
     (users (cons* (user-account
                     (name "skybound")
                     (comment "Kyriel Abad")
@@ -65,6 +69,8 @@
      (modify-services
       (append (list
                     linger-activation-service
+                    (service dbus-root-service-type)
+                    (service elogind-service-type)
                     (simple-service 'system-zshrc
                                      etc-service-type
                                      (list (list "zshrc" system-zshrc)))
@@ -90,32 +96,28 @@
                   (keyboard-layout keyboard-layout)))
     (swap-devices (list (swap-space
                           (target (uuid
-                                   "11466074-8301-40f6-8a1a-e586405786ea")))))
+                                   "9aa3c9d1-8722-4d98-b41b-bc312ebf2a10")))))
 
     (file-systems (cons* (file-system
                            (mount-point "/boot/efi")
-                           (device (uuid "DFE9-10F3"
+                           (device (uuid "1402-B431"
                                          'fat32))
                            (type "vfat"))
                          (file-system
                            (mount-point "/")
                            (device (uuid
-                                    "c6fff7a4-2cb9-472f-8c95-7d12c8b20d25"
+                                    "f3a300a6-adde-49bc-beed-6ddf8d60ebb9"
                                     'ext4))
                            (type "ext4"))
-                         (file-system
-                           (mount-point "/home")
-                           (device (uuid
-                                    "68ef86f9-8f57-4578-9f84-6a1363956ae3"
-                                    'ext4))
-                           (type "ext4")) %base-file-systems))))
+                         %base-file-systems))))
 
 (list (machine
         (operating-system mocha-os)
         (environment managed-host-environment-type)
         (configuration (machine-ssh-configuration
-                         (host-name "10.6.2.114")
+                         (host-name "192.168.88.175")
                          (system "x86_64-linux")
                          (user "skybound")
                          (identity "/home/skybound/.ssh/id_ed25519")
+                         (host-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBZvtzFtkXtM277O2XPnf1Jt69yb0VloOL1ZGjwA66yE")
                          (port 22)))))
